@@ -15,18 +15,7 @@ The project was built end to end as an individual midterm project for **SE 342 S
 
 ## Request workflow
 
-```mermaid
-stateDiagram-v2
-    [*] --> SUBMITTED
-    SUBMITTED --> ASSIGNED: coordinator assigns an active technician
-    ASSIGNED --> QUOTED: technician creates a quote
-    QUOTED --> IN_REPAIR: customer accepts
-    QUOTED --> CLOSED_DECLINED: customer declines
-    IN_REPAIR --> REPAIR_COMPLETED: repair finished
-    REPAIR_COMPLETED --> RETURNED: device returned
-    RETURNED --> [*]
-    CLOSED_DECLINED --> [*]
-```
+<img src="diagrams/status_flow.png" alt="Status flow: SUBMITTED to ASSIGNED to QUOTED; then IN_REPAIR, REPAIR_COMPLETED and RETURNED if the customer accepts, or CLOSED_DECLINED if the customer declines" width="380">
 
 Any other transition (for example QUOTED → RETURNED) is rejected by the trigger `trg_request_bu_transition`.
 
@@ -64,7 +53,7 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `sql/integrity_tests.sql` | 12 invalid operations that must be rejected (NFR-01) |
 | `sql/perf_test.sql` | Performance test on 10,000 extra requests with EXPLAIN ANALYZE, rolled back afterwards (NFR-02) |
 | `outputs/` | Captured outputs of the queries and tests |
-| `diagrams/` | ERD, use case and sequence diagrams (PNG, with Mermaid or SVG sources) |
+| `diagrams/` | ERD, use case, sequence and status flow diagrams (PNG, with Mermaid or SVG sources) |
 | `docs/requirements.md` | Scope, assumptions, functional and non-functional requirements, traceability matrix |
 | `docs/jira_plan.md` | Scrum plan: 23 work items (4 epics, 6 stories, 13 tasks) in 3 sprints, linked to requirements |
 | `docs/static_review.md` | Static review methods and the inspection record (3 findings with fixes) |

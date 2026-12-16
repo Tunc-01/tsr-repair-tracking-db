@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> SUBMITTED
+    SUBMITTED --> ASSIGNED: coordinator assigns an active technician
+    ASSIGNED --> QUOTED: technician creates a quote
+    QUOTED --> IN_REPAIR: customer accepts
+    QUOTED --> CLOSED_DECLINED: customer declines
+    IN_REPAIR --> REPAIR_COMPLETED: repair finished
+    REPAIR_COMPLETED --> RETURNED: device returned
+    RETURNED --> [*]
+    CLOSED_DECLINED --> [*]
