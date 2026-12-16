@@ -1,0 +1,56 @@
+---
+title: Sequence Diagram - Opening a request to the customer decision on the quote
+---
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    actor SC as Service Coordinator
+    actor T as Technician
+    participant S as TSR System
+    participant DB as Database
+
+    C->>S: openRequest(device, faultDescription)
+    S->>DB: INSERT service_request
+    Note over DB: status = SUBMITTED (FR-01)
+    DB-->>S: request_id
+    S-->>C: request confirmation (request_id)
+
+    SC->>S: assignRequest(request_id, technician_id)
+    S->>DB: UPDATE service_request (technician, assigned_at)
+    Note over DB: technician must be active,<br/>SUBMITTED → ASSIGNED (FR-02)
+    DB-->>S: OK
+    S-->>SC: request assigned
+
+    T->>S: listOpenRequests(technician_id)
+    S->>DB: SELECT open requests of technician (FR-08a)
+    DB-->>S: open requests
+    S-->>T: request list
+
+    T->>S: createQuote(request_id, notes, laborCost, partsCost)
+    S->>DB: INSERT quote (decision = PENDING)
+    Note over DB: total = labor + parts,<br/>ASSIGNED → QUOTED (FR-03)
+    DB-->>S: quote_id
+    S-->>T: quote saved
+
+    SC->>S: listPendingQuotes() (FR-08b)
+    S-->>SC: pending quotes
+    SC->>C: present quote (total amount)
+    C-->>SC: decision
+
+    alt customer ACCEPTS the quote
+        SC->>S: recordDecision(quote_id, ACCEPTED)
+        S->>DB: UPDATE quote SET decision = ACCEPTED, decided_at
+        DB-->>S: OK (FR-04)
+        S-->>SC: quote accepted
+        T->>S: startRepair(request_id)
+        S->>DB: INSERT repair
+        Note over DB: allowed only if quote is ACCEPTED,<br/>QUOTED → IN_REPAIR (FR-06)
+        DB-->>S: repair_id
+        S-->>T: repair started
+    else customer DECLINES the quote
+        SC->>S: recordDecision(quote_id, DECLINED)
+        S->>DB: UPDATE quote SET decision = DECLINED, decided_at
+        Note over DB: QUOTED → CLOSED_DECLINED,<br/>no repair can be created (FR-05)
+        DB-->>S: OK
+        S-->>SC: request closed without repair
+    end

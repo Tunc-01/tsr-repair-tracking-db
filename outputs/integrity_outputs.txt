@@ -1,0 +1,25 @@
+-- MySQL 8.4.0 | mysql -u root -t --force < integrity_tests.sql | 12 invalid operations, all expected to be rejected
+
+ERROR 1644 (45000) at line 16: FR-06: repair cannot start before the quote is accepted
+ERROR 1644 (45000) at line 19: FR-06: repair cannot start before the quote is accepted
+ERROR 1644 (45000) at line 22: FR-01: a new service request must start as SUBMITTED
+ERROR 1452 (23000) at line 26: Cannot add or update a child row: a foreign key constraint fails (`tsr_db`.`service_request`, CONSTRAINT `fk_request_device` FOREIGN KEY (`device_id`) REFERENCES `device` (`device_id`))
+ERROR 1644 (45000) at line 29: A-06: invalid service request status transition
+ERROR 1644 (45000) at line 33: FR-05: status CLOSED_DECLINED requires a declined quote
+ERROR 1644 (45000) at line 36: FR-03: a quote can only be created for an ASSIGNED request
+ERROR 3819 (HY000) at line 39: Check constraint 'ck_quote_costs' is violated.
+ERROR 1644 (45000) at line 42: FR-04: the quote decision is final and cannot be changed
+ERROR 1644 (45000) at line 45: FR-02: a request can only be assigned to an active technician
+ERROR 3819 (HY000) at line 50: Check constraint 'ck_request_assignment' is violated.
+ERROR 1062 (23000) at line 53: Duplicate entry 'LNV-E14-0001' for key 'device.uq_device_serial'
++------------------+----------+
+| status           | requests |
++------------------+----------+
+| ASSIGNED         |        2 |
+| CLOSED_DECLINED  |        2 |
+| IN_REPAIR        |        1 |
+| QUOTED           |        3 |
+| REPAIR_COMPLETED |        1 |
+| RETURNED         |        1 |
+| SUBMITTED        |        2 |
++------------------+----------+

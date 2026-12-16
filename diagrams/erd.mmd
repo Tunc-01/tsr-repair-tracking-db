@@ -1,0 +1,67 @@
+---
+title: ERD - Technical Service and Repair Tracking System (MySQL 8.4)
+---
+erDiagram
+    CUSTOMER ||--o{ DEVICE : owns
+    DEVICE ||--o{ SERVICE_REQUEST : "is subject of"
+    COORDINATOR |o--o{ SERVICE_REQUEST : assigns
+    TECHNICIAN |o--o{ SERVICE_REQUEST : "is assigned"
+    SERVICE_REQUEST ||--o| QUOTE : "has (max 1)"
+    SERVICE_REQUEST ||--o| REPAIR : "has (max 1)"
+
+    CUSTOMER {
+        int customer_id PK
+        varchar full_name "NOT NULL"
+        varchar phone UK "NOT NULL"
+        varchar email UK "NULL"
+        datetime created_at
+    }
+    DEVICE {
+        int device_id PK
+        int customer_id FK "NOT NULL"
+        varchar device_type "NOT NULL"
+        varchar brand "NOT NULL"
+        varchar model "NOT NULL"
+        varchar serial_number UK "NOT NULL"
+    }
+    COORDINATOR {
+        int coordinator_id PK
+        varchar full_name "NOT NULL"
+        varchar email UK "NOT NULL"
+    }
+    TECHNICIAN {
+        int technician_id PK
+        varchar full_name "NOT NULL"
+        varchar email UK "NOT NULL"
+        varchar specialty
+        boolean is_active "DEFAULT TRUE"
+    }
+    SERVICE_REQUEST {
+        int request_id PK
+        int device_id FK "NOT NULL"
+        int coordinator_id FK "NULL until assigned"
+        int technician_id FK "NULL until assigned"
+        varchar fault_description "NOT NULL"
+        varchar status "CHECK: 7 statuses"
+        datetime created_at
+        datetime assigned_at
+        datetime returned_at
+    }
+    QUOTE {
+        int quote_id PK
+        int request_id FK,UK "one quote per request"
+        varchar inspection_notes "NOT NULL"
+        decimal labor_cost "CHECK >= 0"
+        decimal parts_cost "CHECK >= 0"
+        decimal total_amount "GENERATED labor+parts"
+        varchar decision "PENDING/ACCEPTED/DECLINED"
+        datetime created_at
+        datetime decided_at "NULL while PENDING"
+    }
+    REPAIR {
+        int repair_id PK
+        int request_id FK,UK "one repair per request"
+        datetime started_at "after acceptance"
+        datetime completed_at "CHECK >= started_at"
+        varchar repair_notes
+    }

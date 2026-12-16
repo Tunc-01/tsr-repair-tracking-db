@@ -1,0 +1,19 @@
+-- MySQL 8.4.0 | mysql -u root -t < queries.sql | run on 2026-12-09
+
+Query 1 (FR-08a): open service requests assigned to technician_id = 1 (Ahmet Yilmaz)
++------------+--------------+-------------+---------------------+-------------------------------------+-----------+---------------------+
+| request_id | technician   | customer    | device              | fault_description                   | status    | assigned_at         |
++------------+--------------+-------------+---------------------+-------------------------------------+-----------+---------------------+
+|          8 | Ahmet Yilmaz | Can Ozturk  | Asus VivoBook 16    | Overheats and shuts down under load | IN_REPAIR | 2026-11-22 11:00:00 |
+|          5 | Ahmet Yilmaz | Burak Celik | HP Pavilion 15      | Keyboard keys not responding        | QUOTED    | 2026-11-28 11:00:00 |
+|          3 | Ahmet Yilmaz | Ayse Kara   | Lenovo ThinkPad E14 | Laptop does not power on            | ASSIGNED  | 2026-12-04 12:00:00 |
++------------+--------------+-------------+---------------------+-------------------------------------+-----------+---------------------+
+
+Query 2 (FR-08b): quotes awaiting a customer decision (decision = PENDING)
++----------+------------+-------------+----------------+----------------------+--------------+-----------+---------------------+
+| quote_id | request_id | customer    | customer_phone | device               | technician   | total_try | quoted_at           |
++----------+------------+-------------+----------------+----------------------+--------------+-----------+---------------------+
+|        1 |          5 | Burak Celik | +905321110002  | HP Pavilion 15       | Ahmet Yilmaz |   2050.00 | 2026-11-29 10:00:00 |
+|        2 |          6 | Ece Yildiz  | +905321110005  | Xiaomi Redmi Note 12 | Elif Kaya    |   3700.00 | 2026-12-01 09:30:00 |
+|        3 |          7 | Deniz Aydin | +905321110004  | Bosch KGN56          | Mehmet Demir |   1650.00 | 2026-12-02 15:00:00 |
++----------+------------+-------------+----------------+----------------------+--------------+-----------+---------------------+
