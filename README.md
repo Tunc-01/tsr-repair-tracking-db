@@ -57,6 +57,7 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `docs/requirements.md` | Scope, assumptions, functional and non-functional requirements, traceability matrix |
 | `docs/jira_plan.md` | Scrum plan: 23 work items (4 epics, 6 stories, 13 tasks) in 3 sprints, linked to requirements |
 | `docs/static_review.md` | Static review methods and the inspection record (3 findings with fixes) |
+| `docs/presentation.pdf` | The 5-slide midterm presentation (PDF) |
 
 ## How to run
 
