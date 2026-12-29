@@ -11,7 +11,7 @@ Built as an individual project for **SE 342 Software Validation and Testing** (M
 
 ### Run it
 
-Requires MySQL 8.0.16+ (tested on 8.4.0 and 8.0.46) running locally with a `root` user, and Python 3.8+.
+Requires MySQL 8.0.16+ running locally (the midterm schema was tested on 8.4.0 and 8.0.46; the application and its tests on 8.0.46) with a `root` user, and Python 3.8+.
 
 ```bash
 bash run_app.sh
@@ -109,6 +109,7 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `docs/static_review_final.md` | Static review of the final code (checklist, findings SR-01 to SR-03) |
 | `docs/final_report.pdf` | Final examination report |
 | `run_app.sh`, `scripts/run_tests.sh` | Start the app; run the tests with a log |
+| `video/` | Demonstration video of the running application and the alerts module (1 min 45 s, captions) |
 
 ## How to run the midterm SQL scripts
 

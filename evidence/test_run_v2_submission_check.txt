@@ -1,0 +1,52 @@
+TSR automated test run: v2_submission_check
+Date: 2026-12-29 14:17:35 +03
+Git commit: b703458
+Host: Linux x86_64
+MySQL: 8.0.46-0ubuntu0.24.04.6
+Python: Python 3.13.18
+Command: python3 -m pytest -v -rA
+------------------------------------------------------------
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/final/repo
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 16 items
+
+tests/test_alerts.py::test_TC08_pending_quote_alert_normal PASSED        [  6%]
+tests/test_alerts.py::test_TC09_pending_quote_alert_boundary PASSED      [ 12%]
+tests/test_alerts.py::test_TC10_alert_disappears_after_decision PASSED   [ 18%]
+tests/test_alerts.py::test_TC11_repair_overdue_alert PASSED              [ 25%]
+tests/test_alerts.py::test_TC12_threshold_validation PASSED              [ 31%]
+tests/test_alerts.py::test_TC13_threshold_change_reevaluates_alerts PASSED [ 37%]
+tests/test_alerts.py::test_TC14_no_alert_empty_state PASSED              [ 43%]
+tests/test_existing.py::test_TC01_open_request_normal PASSED             [ 50%]
+tests/test_existing.py::test_TC02_assign_inactive_technician_rejected PASSED [ 56%]
+tests/test_existing.py::test_TC03_quote_cost_boundary PASSED             [ 62%]
+tests/test_existing.py::test_TC04_repair_before_acceptance_rejected PASSED [ 68%]
+tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports PASSED [ 75%]
+tests/test_existing.py::test_TC06_reports_return_expected_rows PASSED    [ 81%]
+tests/test_existing.py::test_TC07_full_workflow_integration PASSED       [ 87%]
+tests/test_review_fixes.py::test_TC15_new_device_with_empty_fields_rejected PASSED [ 93%]
+tests/test_review_fixes.py::test_TC16_no_success_message_when_nothing_changed PASSED [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_alerts.py::test_TC08_pending_quote_alert_normal
+PASSED tests/test_alerts.py::test_TC09_pending_quote_alert_boundary
+PASSED tests/test_alerts.py::test_TC10_alert_disappears_after_decision
+PASSED tests/test_alerts.py::test_TC11_repair_overdue_alert
+PASSED tests/test_alerts.py::test_TC12_threshold_validation
+PASSED tests/test_alerts.py::test_TC13_threshold_change_reevaluates_alerts
+PASSED tests/test_alerts.py::test_TC14_no_alert_empty_state
+PASSED tests/test_existing.py::test_TC01_open_request_normal
+PASSED tests/test_existing.py::test_TC02_assign_inactive_technician_rejected
+PASSED tests/test_existing.py::test_TC03_quote_cost_boundary
+PASSED tests/test_existing.py::test_TC04_repair_before_acceptance_rejected
+PASSED tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports
+PASSED tests/test_existing.py::test_TC06_reports_return_expected_rows
+PASSED tests/test_existing.py::test_TC07_full_workflow_integration
+PASSED tests/test_review_fixes.py::test_TC15_new_device_with_empty_fields_rejected
+PASSED tests/test_review_fixes.py::test_TC16_no_success_message_when_nothing_changed
+============================== 16 passed in 3.52s ==============================
