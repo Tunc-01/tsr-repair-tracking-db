@@ -1,0 +1,137 @@
+TSR automated test run: v2_module_before_review_fixes
+Date: 2026-12-29 14:03:37 +03
+Git commit: 5db2188
+MySQL: 8.0.46-0ubuntu0.24.04.6
+Python: Python 3.13.18
+Command: python3 -m pytest -v -rA
+------------------------------------------------------------
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/final/repo
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 16 items
+
+tests/test_alerts.py::test_TC08_pending_quote_alert_normal PASSED        [  6%]
+tests/test_alerts.py::test_TC09_pending_quote_alert_boundary PASSED      [ 12%]
+tests/test_alerts.py::test_TC10_alert_disappears_after_decision PASSED   [ 18%]
+tests/test_alerts.py::test_TC11_repair_overdue_alert PASSED              [ 25%]
+tests/test_alerts.py::test_TC12_threshold_validation FAILED              [ 31%]
+tests/test_alerts.py::test_TC13_threshold_change_reevaluates_alerts PASSED [ 37%]
+tests/test_alerts.py::test_TC14_no_alert_empty_state PASSED              [ 43%]
+tests/test_existing.py::test_TC01_open_request_normal PASSED             [ 50%]
+tests/test_existing.py::test_TC02_assign_inactive_technician_rejected PASSED [ 56%]
+tests/test_existing.py::test_TC03_quote_cost_boundary PASSED             [ 62%]
+tests/test_existing.py::test_TC04_repair_before_acceptance_rejected PASSED [ 68%]
+tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports PASSED [ 75%]
+tests/test_existing.py::test_TC06_reports_return_expected_rows PASSED    [ 81%]
+tests/test_existing.py::test_TC07_full_workflow_integration PASSED       [ 87%]
+tests/test_review_fixes.py::test_TC15_new_device_with_empty_fields_rejected FAILED [ 93%]
+tests/test_review_fixes.py::test_TC16_no_success_message_when_nothing_changed FAILED [100%]
+
+=================================== FAILURES ===================================
+________________________ test_TC12_threshold_validation ________________________
+
+client = <FlaskClient <Flask 'app.app'>>
+
+    def test_TC12_threshold_validation(client):
+        """TC-12 | FR-11 | negative + boundary: 0, 366, 'abc', '³' and empty are rejected; 1 and 365 are accepted."""
+        for bad in ("0", "366", "abc", "³", ""):
+>           r = client.post("/settings/alerts", data={"rule_code": "QUOTE_PENDING", "threshold_days": bad},
+                            follow_redirects=True)
+
+tests/test_alerts.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.13/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @app.route("/settings/alerts", methods=["GET", "POST"])
+    def alert_settings():
+        if request.method == "POST":
+            rule_code = request.form.get("rule_code", "")
+            raw = (request.form.get("threshold_days") or "").strip()
+>           if not raw.isdigit() or not 1 <= int(raw) <= 365:
+                                             ^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: '³'
+
+app/app.py:289: ValueError
+_______________ test_TC15_new_device_with_empty_fields_rejected ________________
+
+client = <FlaskClient <Flask 'app.app'>>
+
+    def test_TC15_new_device_with_empty_fields_rejected(client):
+        """TC-15 | FR-01 | negative (retest of SR-01 / TSR-35): empty brand and serial number are rejected."""
+        devices = sql("SELECT COUNT(*) AS n FROM device")[0]["n"]
+        requests = sql("SELECT COUNT(*) AS n FROM service_request")[0]["n"]
+        r = client.post("/requests/new", data={"customer_id": "1", "device_id": "new", "device_type": "Laptop",
+                                               "brand": "", "model": "X1", "serial_number": "",
+                                               "fault_description": "Does not start"}, follow_redirects=True)
+        body = r.get_data(as_text=True)
+>       assert "Rejected: FR-01" in body
+E       assert 'Rejected: FR-01' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Request #13 \xb7 Technical Service and Repair Tracking</title>\n<link rel="stylesheet" href="/static/style.css">\n</head>\n<body>\n<header>\n  <span class="brand">TSR \xb7 Technical Service and Repair Tracking</span>\n  <nav>\n    <a href="/">Dashboard</a>\n    <a href="/requests">Requests</a>\n    <a href="/requests/new">New request</a>\n    <a href="/reports/technician">Technician report</a>\n    <a href="/reports/pending-quotes">Pending quotes</a>\n    <a href="/alerts">Alerts</a><a href="/settings/alerts">Alert settings</a>\n  </nav>\n</header>\n<main>\n  \n    <div class="flash success" role="status">Service request #13 opened with status SUBMITTED.</div>\n  \n  \n<h1>Service request #13 <span class="status SUBMITTED" id="request-status">SUBMITTED</span></h1>\n<div class="card">\n  <p><b>Customer:</b> Ayse Kara (+905321110001)<br>\n  <b>Device:</b> Laptop \xb7  X1 \xb7 serial <br>\n  <b>Fault:</b> Does not start<br>\n  <b>Opened:</b> 2026-12-29 11:03:41\n  \n  </p>\n</div>\n\n\n\n\n<h2>Next step</h2>\n\n<form method="post" action="/requests/13/assign" class="card">\n  <b>Assign to a technician (FR-02)</b>\n  <label for="coordinator_id">Coordinator</label>\n  <select name="coordinator_id" id="coordinator_id"><option value="2">Murat Polat</option><option value="1">Selin Koc</option></select>\n  <label for="technician_id">Active technician</label>\n  <select name="technician_id" id="technician_id"><option value="1">Ahmet Yilmaz (Laptops)</option><option value="2">Elif Kaya (Smartphones)</option><option value="3">Mehmet Demir (Home appliances)</option></select>\n  <div><button type="submit">Assign</button></div>\n</form>\n\n\n</main>\n</body>\n</html>'
+
+tests/test_review_fixes.py:13: AssertionError
+______________ test_TC16_no_success_message_when_nothing_changed _______________
+
+client = <FlaskClient <Flask 'app.app'>>
+
+    def test_TC16_no_success_message_when_nothing_changed(client):
+        """TC-16 | FR-04, FR-07 | negative (retest of SR-02 / TSR-36): a decision for a request without a quote
+        and completing a repair that does not exist are reported as rejected, not as success."""
+        r = client.post("/requests/1/decision", data={"decision": "ACCEPTED"}, follow_redirects=True)
+        body = r.get_data(as_text=True)
+>       assert "Rejected:" in body and "Quote accepted" not in body
+E       assert ('Rejected:' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Request #1 \xb7 Technical Service and Repair Tracking</title>\n<link rel="stylesheet" href="/static/style.css">\n</head>\n<body>\n<header>\n  <span class="brand">TSR \xb7 Technical Service and Repair Tracking</span>\n  <nav>\n    <a href="/">Dashboard</a>\n    <a href="/requests">Requests</a>\n    <a href="/requests/new">New request</a>\n    <a href="/reports/technician">Technician report</a>\n    <a href="/reports/pending-quotes">Pending quotes</a>\n    <a href="/alerts">Alerts</a><a href="/settings/alerts">Alert settings</a>\n  </nav>\n</header>\n<main>\n  \n    <div class="flash success" role="status">Quote accepted for request #1.</div>\n  \n  \n<h1>Service request #1 <span class="status SUBMITTED" id="request-status">SUBMITTED</span></h1>\n<div class="card">\n  <p><b>Customer:</b> Ayse Kara (+905321110001)<br>\n  <b>Device:</b> Smartphone \xb7 Samsung Galaxy S23 \xb7 serial SMS-S23-0002<br>\n  <b>Fault:</b> Screen flickers and turns black randomly<br>\n  <b>Opened:</b> 2026-12-07 09:00:00\n  \n  </p>\n</div>\n\n\n\n\n<h2>Next step</h2>\n\n<form method="post" action="/requests/1/assign" class="card">\n  <b>Assign to a technician (FR-02)</b>\n  <label for="coordinator_id">Coordinator</label>\n  <select name="coordinator_id" id="coordinator_id"><option value="2">Murat Polat</option><option value="1">Selin Koc</option></select>\n  <label for="technician_id">Active technician</label>\n  <select name="technician_id" id="technician_id"><option value="1">Ahmet Yilmaz (Laptops)</option><option value="2">Elif Kaya (Smartphones)</option><option value="3">Mehmet Demir (Home appliances)</option></select>\n  <div><button type="submit">Assign</button></div>\n</form>\n\n\n</main>\n</body>\n</html>')
+
+tests/test_review_fixes.py:23: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_alerts.py::test_TC08_pending_quote_alert_normal
+PASSED tests/test_alerts.py::test_TC09_pending_quote_alert_boundary
+PASSED tests/test_alerts.py::test_TC10_alert_disappears_after_decision
+PASSED tests/test_alerts.py::test_TC11_repair_overdue_alert
+PASSED tests/test_alerts.py::test_TC13_threshold_change_reevaluates_alerts
+PASSED tests/test_alerts.py::test_TC14_no_alert_empty_state
+PASSED tests/test_existing.py::test_TC01_open_request_normal
+PASSED tests/test_existing.py::test_TC02_assign_inactive_technician_rejected
+PASSED tests/test_existing.py::test_TC03_quote_cost_boundary
+PASSED tests/test_existing.py::test_TC04_repair_before_acceptance_rejected
+PASSED tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports
+PASSED tests/test_existing.py::test_TC06_reports_return_expected_rows
+PASSED tests/test_existing.py::test_TC07_full_workflow_integration
+FAILED tests/test_alerts.py::test_TC12_threshold_validation - ValueError: invalid literal for int() with base 10: '³'
+FAILED tests/test_review_fixes.py::test_TC15_new_device_with_empty_fields_rejected - assert 'Rejected: FR-01' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Request #13 \xb7 Technical Service and Repair Tracking</title>\n<link rel="stylesheet" href="/static/style.css">\n</head>\n<body>\n<header>\n  <span class="brand">TSR \xb7 Technical Service and Repair Tracking</span>\n  <nav>\n    <a href="/">Dashboard</a>\n    <a href="/requests">Requests</a>\n    <a href="/requests/new">New request</a>\n    <a href="/reports/technician">Technician report</a>\n    <a href="/reports/pending-quotes">Pending quotes</a>\n    <a href="/alerts">Alerts</a><a href="/settings/alerts">Alert settings</a>\n  </nav>\n</header>\n<main>\n  \n    <div class="flash success" role="status">Service request #13 opened with status SUBMITTED.</div>\n  \n  \n<h1>Service request #13 <span class="status SUBMITTED" id="request-status">SUBMITTED</span></h1>\n<div class="card">\n  <p><b>Customer:</b> Ayse Kara (+905321110001)<br>\n  <b>Device:</b> Laptop \xb7  X1 \xb7 serial <br>\n  <b>Fault:</b> Does not start<br>\n  <b>Opened:</b> 2026-12-29 11:03:41\n  \n  </p>\n</div>\n\n\n\n\n<h2>Next step</h2>\n\n<form method="post" action="/requests/13/assign" class="card">\n  <b>Assign to a technician (FR-02)</b>\n  <label for="coordinator_id">Coordinator</label>\n  <select name="coordinator_id" id="coordinator_id"><option value="2">Murat Polat</option><option value="1">Selin Koc</option></select>\n  <label for="technician_id">Active technician</label>\n  <select name="technician_id" id="technician_id"><option value="1">Ahmet Yilmaz (Laptops)</option><option value="2">Elif Kaya (Smartphones)</option><option value="3">Mehmet Demir (Home appliances)</option></select>\n  <div><button type="submit">Assign</button></div>\n</form>\n\n\n</main>\n</body>\n</html>'
+FAILED tests/test_review_fixes.py::test_TC16_no_success_message_when_nothing_changed - assert ('Rejected:' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Request #1 \xb7 Technical Service and Repair Tracking</title>\n<link rel="stylesheet" href="/static/style.css">\n</head>\n<body>\n<header>\n  <span class="brand">TSR \xb7 Technical Service and Repair Tracking</span>\n  <nav>\n    <a href="/">Dashboard</a>\n    <a href="/requests">Requests</a>\n    <a href="/requests/new">New request</a>\n    <a href="/reports/technician">Technician report</a>\n    <a href="/reports/pending-quotes">Pending quotes</a>\n    <a href="/alerts">Alerts</a><a href="/settings/alerts">Alert settings</a>\n  </nav>\n</header>\n<main>\n  \n    <div class="flash success" role="status">Quote accepted for request #1.</div>\n  \n  \n<h1>Service request #1 <span class="status SUBMITTED" id="request-status">SUBMITTED</span></h1>\n<div class="card">\n  <p><b>Customer:</b> Ayse Kara (+905321110001)<br>\n  <b>Device:</b> Smartphone \xb7 Samsung Galaxy S23 \xb7 serial SMS-S23-0002<br>\n  <b>Fault:</b> Screen flickers and turns black randomly<br>\n  <b>Opened:</b> 2026-12-07 09:00:00\n  \n  </p>\n</div>\n\n\n\n\n<h2>Next step</h2>\n\n<form method="post" action="/requests/1/assign" class="card">\n  <b>Assign to a technician (FR-02)</b>\n  <label for="coordinator_id">Coordinator</label>\n  <select name="coordinator_id" id="coordinator_id"><option value="2">Murat Polat</option><option value="1">Selin Koc</option></select>\n  <label for="technician_id">Active technician</label>\n  <select name="technician_id" id="technician_id"><option value="1">Ahmet Yilmaz (Laptops)</option><option value="2">Elif Kaya (Smartphones)</option><option value="3">Mehmet Demir (Home appliances)</option></select>\n  <div><button type="submit">Assign</button></div>\n</form>\n\n\n</main>\n</body>\n</html>')
+========================= 3 failed, 13 passed in 3.65s =========================
