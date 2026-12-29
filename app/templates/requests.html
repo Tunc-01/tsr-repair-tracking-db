@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<h1>Service requests</h1>
+<p class="muted">{{ rows|length }} requests</p>
+<table>
+<tr><th>#</th><th>Customer</th><th>Device</th><th>Fault</th><th>Technician</th><th>Status</th><th>Opened</th></tr>
+{% for r in rows %}
+<tr><td><a href="{{ url_for('request_detail', request_id=r.request_id) }}">#{{ r.request_id }}</a></td>
+<td>{{ r.customer }}</td><td>{{ r.device }}</td><td>{{ r.fault_description }}</td>
+<td>{{ r.technician or '—' }}</td><td><span class="status {{ r.status }}">{{ r.status }}</span></td><td>{{ r.created_at }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

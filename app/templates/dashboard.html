@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% block alerts %}{% endblock %}
+<h2>Service requests by status</h2>
+<div class="grid">
+  {% for status, n in counts.items() %}
+  <div class="stat"><div class="n" id="count-{{ status }}">{{ n }}</div><div class="l">{{ status }}{% if status in open_statuses %} · open{% else %} · closed{% endif %}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New request{% endblock %}
+{% block content %}
+<h1>Open a service request (FR-01)</h1>
+<form method="post" class="card">
+  <label for="customer_id">Customer</label>
+  <select name="customer_id" id="customer_id">
+    {% for c in customers %}<option value="{{ c.customer_id }}" {% if form.get('customer_id')|string == c.customer_id|string %}selected{% endif %}>{{ c.full_name }} ({{ c.phone }})</option>{% endfor %}
+  </select>
+  <label for="device_id">Device</label>
+  <select name="device_id" id="device_id">
+    <option value="new" {% if form.get('device_id') == 'new' %}selected{% endif %}>New device (fill in below)</option>
+    {% for d in devices %}<option value="{{ d.device_id }}" {% if form.get('device_id')|string == d.device_id|string %}selected{% endif %}>{{ d.customer }} · {{ d.brand }} {{ d.model }} ({{ d.serial_number }})</option>{% endfor %}
+  </select>
+  <label for="device_type">New device: type</label><input name="device_type" id="device_type" value="{{ form.get('device_type','') }}">
+  <label for="brand">New device: brand</label><input name="brand" id="brand" value="{{ form.get('brand','') }}">
+  <label for="model">New device: model</label><input name="model" id="model" value="{{ form.get('model','') }}">
+  <label for="serial_number">New device: serial number</label><input name="serial_number" id="serial_number" value="{{ form.get('serial_number','') }}">
+  <label for="fault_description">Fault description</label>
+  <textarea name="fault_description" id="fault_description" maxlength="500">{{ form.get('fault_description','') }}</textarea>
+  <div><button type="submit">Open request</button></div>
+</form>
+{% endblock %}

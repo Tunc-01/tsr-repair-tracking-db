@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ sr.request_id }}{% endblock %}
+{% block content %}
+<h1>Service request #{{ sr.request_id }} <span class="status {{ sr.status }}" id="request-status">{{ sr.status }}</span></h1>
+<div class="card">
+  <p><b>Customer:</b> {{ sr.customer }} ({{ sr.phone }})<br>
+  <b>Device:</b> {{ sr.device_type }} · {{ sr.brand }} {{ sr.model }} · serial {{ sr.serial_number }}<br>
+  <b>Fault:</b> {{ sr.fault_description }}<br>
+  <b>Opened:</b> {{ sr.created_at }}
+  {% if sr.technician %}<br><b>Technician:</b> {{ sr.technician }} · <b>Coordinator:</b> {{ sr.coordinator }} · <b>Assigned:</b> {{ sr.assigned_at }}{% endif %}
+  {% if sr.returned_at %}<br><b>Returned:</b> {{ sr.returned_at }}{% endif %}</p>
+</div>
+
+{% if quote %}
+<div class="card" id="quote">
+  <h2>Quote #{{ quote.quote_id }} · {{ quote.decision }}</h2>
+  <p>{{ quote.inspection_notes }}<br>
+  Labor {{ quote.labor_cost }} + parts {{ quote.parts_cost }} = <b>{{ quote.total_amount }} TRY</b> · created {{ quote.created_at }}
+  {% if quote.decided_at %} · decided {{ quote.decided_at }}{% endif %}</p>
+</div>
+{% endif %}
+{% if repair %}
+<div class="card" id="repair">
+  <h2>Repair #{{ repair.repair_id }}</h2>
+  <p>Started {{ repair.started_at }}{% if repair.completed_at %} · completed {{ repair.completed_at }}{% endif %}
+  {% if repair.repair_notes %}<br>{{ repair.repair_notes }}{% endif %}</p>
+</div>
+{% endif %}
+
+<h2>Next step</h2>
+{% if sr.status == 'SUBMITTED' %}
+<form method="post" action="{{ url_for('request_assign', request_id=sr.request_id) }}" class="card">
+  <b>Assign to a technician (FR-02)</b>
+  <label for="coordinator_id">Coordinator</label>
+  <select name="coordinator_id" id="coordinator_id">{% for c in coordinators %}<option value="{{ c.coordinator_id }}">{{ c.full_name }}</option>{% endfor %}</select>
+  <label for="technician_id">Active technician</label>
+  <select name="technician_id" id="technician_id">{% for t in technicians %}<option value="{{ t.technician_id }}">{{ t.full_name }} ({{ t.specialty }})</option>{% endfor %}</select>
+  <div><button type="submit">Assign</button></div>
+</form>
+{% elif sr.status == 'ASSIGNED' %}
+<form method="post" action="{{ url_for('request_quote', request_id=sr.request_id) }}" class="card">
+  <b>Inspection and quote (FR-03)</b>
+  <label for="inspection_notes">Inspection notes</label><textarea name="inspection_notes" id="inspection_notes" maxlength="500"></textarea>
+  <label for="labor_cost">Labor cost (TRY)</label><input name="labor_cost" id="labor_cost" inputmode="decimal">
+  <label for="parts_cost">Parts cost (TRY)</label><input name="parts_cost" id="parts_cost" inputmode="decimal" value="0">
+  <div><button type="submit">Create quote</button></div>
+</form>
+{% elif sr.status == 'QUOTED' and quote and quote.decision == 'PENDING' %}
+<div class="card"><b>Customer decision (FR-04 / FR-05)</b><br>
+<form method="post" action="{{ url_for('request_decision', request_id=sr.request_id) }}" class="inline"><input type="hidden" name="decision" value="ACCEPTED"><button type="submit">Customer accepts</button></form>
+<form method="post" action="{{ url_for('request_decision', request_id=sr.request_id) }}" class="inline"><input type="hidden" name="decision" value="DECLINED"><button type="submit" class="danger">Customer declines</button></form>
+</div>
+{% elif sr.status == 'QUOTED' and quote and quote.decision == 'ACCEPTED' %}
+<form method="post" action="{{ url_for('repair_start', request_id=sr.request_id) }}" class="card">
+  <b>Start the repair (FR-06)</b>
+  <label for="repair_notes">Repair notes (optional)</label><textarea name="repair_notes" id="repair_notes" maxlength="500"></textarea>
+  <div><button type="submit">Start repair</button></div>
+</form>
+{% elif sr.status == 'IN_REPAIR' %}
+<form method="post" action="{{ url_for('repair_complete', request_id=sr.request_id) }}" class="card">
+  <b>Complete the repair (FR-07)</b>
+  <label for="repair_notes">Repair notes (optional)</label><textarea name="repair_notes" id="repair_notes" maxlength="500"></textarea>
+  <div><button type="submit">Mark repair completed</button></div>
+</form>
+{% elif sr.status == 'REPAIR_COMPLETED' %}
+<form method="post" action="{{ url_for('request_return', request_id=sr.request_id) }}" class="card">
+  <b>Return the device (FR-07)</b>
+  <div><button type="submit">Device returned to customer</button></div>
+</form>
+{% else %}
+<p class="empty">This request is closed ({{ sr.status }}). No further steps.</p>
+{% endif %}
+{% endblock %}

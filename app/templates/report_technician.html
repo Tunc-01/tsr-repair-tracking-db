@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Technician report{% endblock %}
+{% block content %}
+<h1>Open requests of a technician (FR-08a)</h1>
+<form method="get" class="card">
+  <label for="technician_id">Technician</label>
+  <select name="technician_id" id="technician_id">{% for t in technicians %}<option value="{{ t.technician_id }}" {% if t.technician_id == technician_id %}selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select>
+  <div><button type="submit">Show</button></div>
+</form>
+<p>Open requests: <span class="count" id="row-count">{{ rows|length }}</span></p>
+{% if rows %}
+<table id="report">
+<tr><th>Request</th><th>Customer</th><th>Device</th><th>Fault</th><th>Status</th><th>Assigned</th></tr>
+{% for r in rows %}<tr><td>#{{ r.request_id }}</td><td>{{ r.customer }}</td><td>{{ r.device }}</td><td>{{ r.fault_description }}</td><td><span class="status {{ r.status }}">{{ r.status }}</span></td><td>{{ r.assigned_at }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">No open requests for this technician.</p>{% endif %}
+{% endblock %}

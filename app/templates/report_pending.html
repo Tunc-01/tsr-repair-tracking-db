@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Pending quotes{% endblock %}
+{% block content %}
+<h1>Quotes awaiting a customer decision (FR-08b)</h1>
+<p>Pending quotes: <span class="count" id="row-count">{{ rows|length }}</span></p>
+{% if rows %}
+<table id="report">
+<tr><th>Quote</th><th>Request</th><th>Customer</th><th>Phone</th><th>Device</th><th>Technician</th><th>Total (TRY)</th><th>Quoted at</th></tr>
+{% for r in rows %}<tr><td>#{{ r.quote_id }}</td><td>#{{ r.request_id }}</td><td>{{ r.customer }}</td><td>{{ r.customer_phone }}</td><td>{{ r.device }}</td><td>{{ r.technician }}</td><td>{{ r.total_try }}</td><td>{{ r.quoted_at }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">No quotes are awaiting a decision.</p>{% endif %}
+{% endblock %}
