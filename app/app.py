@@ -53,7 +53,13 @@ def create_app():
         try:
             with c.cursor() as cur:
                 for sql, args in statements:
-                    cur.execute(sql, args)
+                    affected = cur.execute(sql, args)
+                    if sql.lstrip().upper().startswith("UPDATE") and affected == 0:
+                        # SR-02: nothing matched, so do not report success
+                        c.rollback()
+                        flash("Rejected: no matching record in the required state; nothing was changed.",
+                              "error")
+                        return False
             c.commit()
             flash(success_message, "success")
             return True
@@ -128,6 +134,14 @@ def create_app():
                 flash("Rejected: FR-01: a fault description is required.", "error")
                 return render_template("request_new.html", customers=customers,
                                        devices=devices, form=request.form), 400
+            if device_id == "new":
+                missing = [label for field, label in (("device_type", "type"), ("brand", "brand"),
+                                                      ("model", "model"), ("serial_number", "serial number"))
+                           if not (request.form.get(field) or "").strip()]
+                if missing:  # SR-01: FR-01 requires all four device values
+                    flash("Rejected: FR-01: a new device needs " + ", ".join(missing) + ".", "error")
+                    return render_template("request_new.html", customers=customers,
+                                           devices=devices, form=request.form), 400
             c = conn()
             try:
                 with c.cursor() as cur:
@@ -203,7 +217,7 @@ def create_app():
             flash("Rejected: FR-04: the decision must be ACCEPTED or DECLINED.", "error")
         else:
             run_write([(
-                "UPDATE quote SET decision = %s, decided_at = NOW() WHERE request_id = %s",
+                "UPDATE quote SET decision = %s, decided_at = NOW() WHERE request_id = %s AND decision = 'PENDING'",
                 (decision, request_id))], f"Quote {decision.lower()} for request #{request_id}.")
         return redirect(url_for("request_detail", request_id=request_id))
 
@@ -286,7 +300,7 @@ def create_app():
         if request.method == "POST":
             rule_code = request.form.get("rule_code", "")
             raw = (request.form.get("threshold_days") or "").strip()
-            if not raw.isdigit() or not 1 <= int(raw) <= 365:
+            if not (raw.isascii() and raw.isdigit()) or not 1 <= int(raw) <= 365:  # SR-03
                 flash(f"Rejected: FR-11: the threshold must be a whole number of days from 1 to 365 (got '{raw}').",
                       "error")
             else:
