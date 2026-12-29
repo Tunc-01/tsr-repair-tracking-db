@@ -7,6 +7,15 @@ Built as an individual project for **SE 342 Software Validation and Testing** (M
 - **Midterm (December 2026):** requirements, Jira plan, UML, ERD and the MySQL database with business-rule triggers (described below).
 - **Final (29 December 2026):** a working web application implementing all midterm requirements FR-01 to FR-08, a new **rule-based alerts module** (FR-09 to FR-11), static review, 20 test cases (automated and executed in the browser) and defect tracking in Jira. See [Final: web application](#final-web-application).
 
+## Links
+
+| | |
+|---|---|
+| GitHub repository | https://github.com/Tunc-01/tsr-repair-tracking-db |
+| Jira project TSR (all issues) | https://tuncirkorucu01.atlassian.net/jira/software/projects/TSR/list |
+| Jira board | https://tuncirkorucu01.atlassian.net/jira/software/projects/TSR/boards/34 |
+| Jira export, readable without an account | `docs/jira_final.md` (final), `docs/jira_plan.md` (midterm) |
+
 ## Final: web application
 
 ### Run it
