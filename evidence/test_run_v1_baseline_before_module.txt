@@ -1,0 +1,33 @@
+TSR automated test run: v1_baseline_before_module
+Date: 2026-12-29 13:59:48 +03
+Git commit: d89404b
+MySQL: 8.0.46-0ubuntu0.24.04.6
+Python: Python 3.13.18
+Command: python3 -m pytest -v -rA
+------------------------------------------------------------
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/final/repo
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 7 items
+
+tests/test_existing.py::test_TC01_open_request_normal PASSED             [ 14%]
+tests/test_existing.py::test_TC02_assign_inactive_technician_rejected PASSED [ 28%]
+tests/test_existing.py::test_TC03_quote_cost_boundary PASSED             [ 42%]
+tests/test_existing.py::test_TC04_repair_before_acceptance_rejected PASSED [ 57%]
+tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports PASSED [ 71%]
+tests/test_existing.py::test_TC06_reports_return_expected_rows PASSED    [ 85%]
+tests/test_existing.py::test_TC07_full_workflow_integration PASSED       [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_existing.py::test_TC01_open_request_normal
+PASSED tests/test_existing.py::test_TC02_assign_inactive_technician_rejected
+PASSED tests/test_existing.py::test_TC03_quote_cost_boundary
+PASSED tests/test_existing.py::test_TC04_repair_before_acceptance_rejected
+PASSED tests/test_existing.py::test_TC05_decline_closes_request_and_updates_reports
+PASSED tests/test_existing.py::test_TC06_reports_return_expected_rows
+PASSED tests/test_existing.py::test_TC07_full_workflow_integration
+============================== 7 passed in 1.57s ===============================
