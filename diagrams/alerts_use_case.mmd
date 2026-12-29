@@ -1,0 +1,19 @@
+---
+title: "Use cases added in the final (alerts module, Option 3); UC-04 and UC-07 exist since the midterm"
+---
+flowchart LR
+    C(["👤 Coordinator"])
+    T(["👤 Technician"])
+    UC11(["UC-11 Configure alert thresholds<br/>1 to 365 days · FR-11"])
+    UC10(["UC-10 View active alerts<br/>dashboard banner, Alerts page · FR-09, FR-10"])
+    UC4(["UC-04 Record customer decision<br/>existing · FR-04/05"])
+    UC7(["UC-07 Complete repair<br/>existing · FR-07"])
+    C --- UC11
+    C --- UC10
+    C --- UC4
+    T --- UC7
+    UC11 -. "re-evaluates" .-> UC10
+    UC4 -. "removes quote alert" .-> UC10
+    UC7 -. "removes repair alert" .-> UC10
+    style UC10 fill:#fff4cc,stroke:#b38600
+    style UC11 fill:#fff4cc,stroke:#b38600
