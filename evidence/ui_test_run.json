@@ -1,0 +1,409 @@
+[
+ {
+  "id": "TC-01",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Service request #13 opened with status SUBMITTED.",
+    true
+   ],
+   [
+    "requests in database",
+    "12 -> 13",
+    true
+   ],
+   [
+    "status of request 13",
+    "SUBMITTED",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-01_1_request_opened.png"
+  ]
+ },
+ {
+  "id": "TC-02",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Rejected: FR-02: a request can only be assigned to an active technician",
+    true
+   ],
+   [
+    "status of request 1",
+    "SUBMITTED",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-02_1_inactive_technician_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-03",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "labor cost -0.01",
+    "Rejected: Check constraint 'ck_quote_costs' is violated. / status ASSIGNED",
+    true
+   ],
+   [
+    "labor cost 0.00",
+    "Quote created for request #3; status is now QUOTED. / status QUOTED",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-03_1_minus_001_rejected.png",
+   "TC-03_2_zero_accepted.png"
+  ]
+ },
+ {
+  "id": "TC-04",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Rejected: FR-06: repair cannot start before the quote is accepted",
+    true
+   ],
+   [
+    "repair rows / status of request 5",
+    "0 / QUOTED",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-04_1_repair_before_acceptance_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-05",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "status of request 5",
+    "CLOSED_DECLINED",
+    true
+   ],
+   [
+    "technician report",
+    "count 2, #5 listed: False",
+    true
+   ],
+   [
+    "pending quotes",
+    "count 2",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-05_1_request_closed_declined.png",
+   "TC-05_2_technician_report.png",
+   "TC-05_3_pending_quotes.png"
+  ]
+ },
+ {
+  "id": "TC-06",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "technician report",
+    "count 3",
+    true
+   ],
+   [
+    "pending quotes",
+    "count 3",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-06_1_technician_report.png",
+   "TC-06_2_pending_quotes.png"
+  ]
+ },
+ {
+  "id": "TC-07",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "status sequence",
+    "SUBMITTED > ASSIGNED > QUOTED > IN_REPAIR > REPAIR_COMPLETED > RETURNED",
+    true
+   ],
+   [
+    "total amount",
+    "550.00",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-07_1_in_repair.png",
+   "TC-07_2_returned.png"
+  ]
+ },
+ {
+  "id": "TC-08",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "alerts on dashboard",
+    "1",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-08_1_dashboard_alert.png"
+  ]
+ },
+ {
+  "id": "TC-09",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "3 days - 1 minute",
+    "0 alerts",
+    true
+   ],
+   [
+    "3 days + 1 minute",
+    "1 alert",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-09_1_3_days_minus_1_minute_no_alert.png",
+   "TC-09_2_3_days_plus_1_minute_alert.png"
+  ]
+ },
+ {
+  "id": "TC-10",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "alerts before and after the decision",
+    "2 -> 1",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-10_1_before_decision_2_alerts.png",
+   "TC-10_2_after_decision_1_alert.png"
+  ]
+ },
+ {
+  "id": "TC-11",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "alerts at 6 days, 8 days, after completion",
+    "0, 1, 0",
+    true
+   ],
+   [
+    "status of request 8",
+    "REPAIR_COMPLETED",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-11_1_6_days_no_alert.png",
+   "TC-11_2_8_days_alert.png",
+   "TC-11_3_completed_no_alert.png"
+  ]
+ },
+ {
+  "id": "TC-12",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "input '0'",
+    "Rejected: FR-11: the thresho... stored 3",
+    true
+   ],
+   [
+    "input '366'",
+    "Rejected: FR-11: the thresho... stored 3",
+    true
+   ],
+   [
+    "input 'abc'",
+    "Rejected: FR-11: the thresho... stored 3",
+    true
+   ],
+   [
+    "input '³'",
+    "Rejected: FR-11: the thresho... stored 3",
+    true
+   ],
+   [
+    "input ''",
+    "Rejected: FR-11: the thresho... stored 3",
+    true
+   ],
+   [
+    "input '1'",
+    "Threshold of QUOTE_PENDING set to 1 days.",
+    true
+   ],
+   [
+    "input '365'",
+    "Threshold of QUOTE_PENDING set to 365 days.",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-12_1_0_rejected.png",
+   "TC-12_2_366_rejected.png",
+   "TC-12_3_1_accepted.png",
+   "TC-12_4_365_accepted.png"
+  ]
+ },
+ {
+  "id": "TC-13",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "alerts with threshold 3, 10, 3",
+    "1, 0, 1",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-13_1_threshold_3_alert.png",
+   "TC-13_2_threshold_10_no_alert.png",
+   "TC-13_3_threshold_3_again_alert.png"
+  ]
+ },
+ {
+  "id": "TC-14",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "Alerts page",
+    "count 0, 'No active alerts.' shown: True",
+    true
+   ],
+   [
+    "banner on dashboard",
+    "0",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-14_1_no_active_alerts.png",
+   "TC-14_2_dashboard_without_banner.png"
+  ]
+ },
+ {
+  "id": "TC-15",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Rejected: FR-01: a new device needs brand, serial number.",
+    true
+   ],
+   [
+    "requests in database",
+    "12 -> 12",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-15_1_empty_brand_and_serial_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-16",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "decision without quote",
+    "Rejected: no matching record in the required state; nothing was changed.",
+    true
+   ],
+   [
+    "completion without repair",
+    "Rejected: no matching record in the required state; nothing was changed.",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-16_1_decision_without_quote_rejected.png",
+   "TC-16_2_complete_without_repair_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-17",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Rejected: FR-01: the selected device does not belong to the selected customer.",
+    true
+   ],
+   [
+    "requests in database",
+    "12 -> 12",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-17_1_other_customers_device_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-18",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message",
+    "Rejected: no matching record in the required state; nothing was changed.",
+    true
+   ],
+   [
+    "return date before / after",
+    "2026-11-21 17:00:00 / 2026-11-21 17:00:00",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-18_1_second_return_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-19",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "message / stored threshold",
+    "Rejected: FR-11: the threshold must be a whole number of day... / 3",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-19_1_5000_digits_rejected.png"
+  ]
+ },
+ {
+  "id": "TC-20",
+  "verdict": "PASS",
+  "checks": [
+   [
+    "alerts at 7 days - 1 minute, 7 days + 1 minute",
+    "0, 1",
+    true
+   ]
+  ],
+  "shots": [
+   "TC-20_1_7_days_minus_1_minute_no_alert.png",
+   "TC-20_2_7_days_plus_1_minute_alert.png"
+  ]
+ }
+]

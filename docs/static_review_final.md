@@ -2,7 +2,7 @@
 
 **Method:** checklist-based inspection (the inspection type covered in class), performed by reading the code and the changed design **without executing them**.
 **Reviewed version:** commit `5db2188` — `app/app.py`, `app/templates/*`, `sql/schema.sql` (alert_rule table and v_active_alert view), requirements FR-09 to FR-11 (Jira TSR-25, TSR-26, TSR-27).
-**Origin of the code:** generated with LLM assistance (Claude) and reviewed by the author. Jira task: TSR-32.
+**Origin of the code:** generated with LLM assistance (Claude). **Who inspected it:** the checklist was also applied with LLM assistance; every finding was then checked independently by a test that failed on the reviewed version and passed after the fix. Jira task: TSR-32.
 
 ## Checklist and results
 

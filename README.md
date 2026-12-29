@@ -5,19 +5,37 @@ A MySQL 8 database and Flask web application for a technical service shop: custo
 Built as an individual project for **SE 342 Software Validation and Testing** (Maltepe University, Software Engineering):
 
 - **Midterm (December 2026):** requirements, Jira plan, UML, ERD and the MySQL database with business-rule triggers (described below).
-- **Final (29 December 2026):** a working web application implementing all midterm requirements FR-01 to FR-08, a new **rule-based alerts module** (FR-09 to FR-11), static review, 16 automated test cases and defect tracking in Jira. See [Final: web application](#final-web-application).
+- **Final (29 December 2026):** a working web application implementing all midterm requirements FR-01 to FR-08, a new **rule-based alerts module** (FR-09 to FR-11), static review, 20 test cases (automated and executed in the browser) and defect tracking in Jira. See [Final: web application](#final-web-application).
 
 ## Final: web application
 
 ### Run it
 
-Requires MySQL 8.0.16+ running locally (the midterm schema was tested on 8.4.0 and 8.0.46; the application and its tests on 8.0.46) with a `root` user, and Python 3.8+.
+Requires a local MySQL server 8.0.16+ and Python 3.8+. The application and its tests were run on MySQL 8.0.46; the midterm schema was also verified on 8.4.0.
+
+**macOS / Linux**
 
 ```bash
-bash run_app.sh
+bash run_app.sh                                              # MySQL user root without password
+TSR_DB_USER=myuser TSR_DB_PASSWORD='...' bash run_app.sh     # another account
 ```
 
-The script starts MySQL if needed, installs `flask` and `pymysql` if missing, creates a fresh demo database `tsr_app` from `sql/schema.sql` and `sql/seed.sql`, and serves the app at http://127.0.0.1:5000. Connection settings can be changed with the environment variables `TSR_DB`, `TSR_DB_USER`, `TSR_DB_PASSWORD`, `TSR_DB_SOCKET`, `TSR_DB_HOST`, `TSR_DB_PORT`.
+The script installs `flask` and `pymysql` if missing, creates a fresh demo database `tsr_app` from `sql/schema.sql` and `sql/seed.sql`, and serves the app at **http://127.0.0.1:5050**.
+
+**Windows (or step by step)** – the setup scripts create the database `tsr_db`:
+
+```bat
+pip install -r requirements.txt
+mysql -u root -p < sql/schema.sql
+mysql -u root -p < sql/seed.sql
+set TSR_DB=tsr_db
+set TSR_DB_PASSWORD=your_mysql_password
+python app/app.py
+```
+
+Then open http://127.0.0.1:5050. `sql/schema.sql` drops and recreates the database it creates.
+
+Settings (environment variables): `TSR_DB`, `TSR_DB_USER`, `TSR_DB_PASSWORD`, `TSR_DB_SOCKET`, `TSR_DB_HOST`, `TSR_DB_PORT`, `TSR_PORT`. No password or key is stored in the code.
 
 ### Pages
 
@@ -43,11 +61,25 @@ Thresholds are stored in the table `alert_rule` (CHECK 1–365); the view `v_act
 ### Tests
 
 ```bash
-python3 -m pytest              # 16 test cases, TC-01 to TC-16
-bash scripts/run_tests.sh NAME # same, with a log in evidence/test_run_NAME.txt
+pip install -r requirements.txt
+python3 -m pytest               # 20 test cases, TC-01 to TC-20
+bash scripts/run_tests.sh NAME  # same, with a log in evidence/test_run_NAME.txt
+python3 scripts/ui_test_run.py  # same 20 cases in a real browser, screenshots in evidence/ui (needs Playwright)
 ```
 
-Each test rebuilds the database `tsr_test` from `sql/schema.sql` and `sql/seed.sql` first, so every run starts from the same data. Logs of every run are in `evidence/`; the static review is in `docs/static_review_final.md`.
+Each test rebuilds its database (`tsr_test`, in the browser run `tsr_ui`) from `sql/schema.sql` and `sql/seed.sql` first, so every run starts from the same data.
+
+| Run | Log in `evidence/` | Result |
+|---|---|---|
+| Before the module (TC-01 to TC-07) | `test_run_v1_baseline_before_module.txt` | 7 PASS |
+| After the module, before the review fixes | `test_run_v2_module_before_review_fixes.txt` | 13 PASS, 3 FAIL |
+| After the review fixes | `test_run_v2_final_after_fixes.txt`, `test_run_v2_submission_check.txt` | 16 PASS |
+| New tests from the exploratory session, before the fixes | `test_run_v3_exploratory_before_fixes.txt` | 17 PASS, 3 FAIL |
+| **Final code** | `test_run_v3_final_after_fixes.txt` | **20 PASS** |
+| **Final code, in the browser** | `ui_test_run.txt`, `ui/TC-*.png` | **20 PASS** |
+| Midterm database checks on the final schema | `db_regression_integrity.txt`, `db_regression_performance.txt` | 12 of 12 invalid operations rejected; queries < 1 s |
+
+The six defects found on the way (TSR-35 to TSR-40) are fixed and retested. The static review is in `docs/static_review_final.md`.
 
 ## Highlights
 
@@ -104,11 +136,11 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `docs/static_review.md` | Static review methods and the inspection record (3 findings with fixes) |
 | `docs/presentation.pdf` | The 5-slide midterm presentation (PDF) |
 | `app/` | Flask web application (`app.py`, `db.py`, templates, styles) |
-| `tests/` | Automated test cases TC-01 to TC-16 (pytest) |
-| `evidence/` | Test execution logs (baseline, before fixes, final) and screenshots |
+| `tests/` | Automated test cases TC-01 to TC-20 (pytest) |
+| `evidence/` | Test logs of every run, screenshots per Test ID (`ui/`), screenshots of defects before their fix |
 | `docs/static_review_final.md` | Static review of the final code (checklist, findings SR-01 to SR-03) |
 | `docs/final_report.pdf` | Final examination report |
-| `run_app.sh`, `scripts/run_tests.sh` | Start the app; run the tests with a log |
+| `run_app.sh`, `scripts/run_tests.sh`, `scripts/ui_test_run.py` | Start the app; run the tests with a log; run the tests in the browser |
 | `video/` | Demonstration video of the running application and the alerts module (1 min 45 s, captions) |
 
 ## How to run the midterm SQL scripts

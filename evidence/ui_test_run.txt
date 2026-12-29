@@ -1,0 +1,89 @@
+TSR test cases executed in the browser (Chromium 158.0.8127.107)
+Date: 2026-12-29 16:55:53
+Git commit: 2464dec
+MySQL: 8.0.46-0ubuntu0.24.04.6
+------------------------------------------------------------
+TC-01  PASS
+    message: Service request #13 opened with status SUBMITTED.  [ok]
+    requests in database: 12 -> 13  [ok]
+    status of request 13: SUBMITTED  [ok]
+    screenshots: TC-01_1_request_opened.png
+TC-02  PASS
+    message: Rejected: FR-02: a request can only be assigned to an active technician  [ok]
+    status of request 1: SUBMITTED  [ok]
+    screenshots: TC-02_1_inactive_technician_rejected.png
+TC-03  PASS
+    labor cost -0.01: Rejected: Check constraint 'ck_quote_costs' is violated. / status ASSIGNED  [ok]
+    labor cost 0.00: Quote created for request #3; status is now QUOTED. / status QUOTED  [ok]
+    screenshots: TC-03_1_minus_001_rejected.png, TC-03_2_zero_accepted.png
+TC-04  PASS
+    message: Rejected: FR-06: repair cannot start before the quote is accepted  [ok]
+    repair rows / status of request 5: 0 / QUOTED  [ok]
+    screenshots: TC-04_1_repair_before_acceptance_rejected.png
+TC-05  PASS
+    status of request 5: CLOSED_DECLINED  [ok]
+    technician report: count 2, #5 listed: False  [ok]
+    pending quotes: count 2  [ok]
+    screenshots: TC-05_1_request_closed_declined.png, TC-05_2_technician_report.png, TC-05_3_pending_quotes.png
+TC-06  PASS
+    technician report: count 3  [ok]
+    pending quotes: count 3  [ok]
+    screenshots: TC-06_1_technician_report.png, TC-06_2_pending_quotes.png
+TC-07  PASS
+    status sequence: SUBMITTED > ASSIGNED > QUOTED > IN_REPAIR > REPAIR_COMPLETED > RETURNED  [ok]
+    total amount: 550.00  [ok]
+    screenshots: TC-07_1_in_repair.png, TC-07_2_returned.png
+TC-08  PASS
+    alerts on dashboard: 1  [ok]
+    screenshots: TC-08_1_dashboard_alert.png
+TC-09  PASS
+    3 days - 1 minute: 0 alerts  [ok]
+    3 days + 1 minute: 1 alert  [ok]
+    screenshots: TC-09_1_3_days_minus_1_minute_no_alert.png, TC-09_2_3_days_plus_1_minute_alert.png
+TC-10  PASS
+    alerts before and after the decision: 2 -> 1  [ok]
+    screenshots: TC-10_1_before_decision_2_alerts.png, TC-10_2_after_decision_1_alert.png
+TC-11  PASS
+    alerts at 6 days, 8 days, after completion: 0, 1, 0  [ok]
+    status of request 8: REPAIR_COMPLETED  [ok]
+    screenshots: TC-11_1_6_days_no_alert.png, TC-11_2_8_days_alert.png, TC-11_3_completed_no_alert.png
+TC-12  PASS
+    input '0': Rejected: FR-11: the thresho... stored 3  [ok]
+    input '366': Rejected: FR-11: the thresho... stored 3  [ok]
+    input 'abc': Rejected: FR-11: the thresho... stored 3  [ok]
+    input '³': Rejected: FR-11: the thresho... stored 3  [ok]
+    input '': Rejected: FR-11: the thresho... stored 3  [ok]
+    input '1': Threshold of QUOTE_PENDING set to 1 days.  [ok]
+    input '365': Threshold of QUOTE_PENDING set to 365 days.  [ok]
+    screenshots: TC-12_1_0_rejected.png, TC-12_2_366_rejected.png, TC-12_3_1_accepted.png, TC-12_4_365_accepted.png
+TC-13  PASS
+    alerts with threshold 3, 10, 3: 1, 0, 1  [ok]
+    screenshots: TC-13_1_threshold_3_alert.png, TC-13_2_threshold_10_no_alert.png, TC-13_3_threshold_3_again_alert.png
+TC-14  PASS
+    Alerts page: count 0, 'No active alerts.' shown: True  [ok]
+    banner on dashboard: 0  [ok]
+    screenshots: TC-14_1_no_active_alerts.png, TC-14_2_dashboard_without_banner.png
+TC-15  PASS
+    message: Rejected: FR-01: a new device needs brand, serial number.  [ok]
+    requests in database: 12 -> 12  [ok]
+    screenshots: TC-15_1_empty_brand_and_serial_rejected.png
+TC-16  PASS
+    decision without quote: Rejected: no matching record in the required state; nothing was changed.  [ok]
+    completion without repair: Rejected: no matching record in the required state; nothing was changed.  [ok]
+    screenshots: TC-16_1_decision_without_quote_rejected.png, TC-16_2_complete_without_repair_rejected.png
+TC-17  PASS
+    message: Rejected: FR-01: the selected device does not belong to the selected customer.  [ok]
+    requests in database: 12 -> 12  [ok]
+    screenshots: TC-17_1_other_customers_device_rejected.png
+TC-18  PASS
+    message: Rejected: no matching record in the required state; nothing was changed.  [ok]
+    return date before / after: 2026-11-21 17:00:00 / 2026-11-21 17:00:00  [ok]
+    screenshots: TC-18_1_second_return_rejected.png
+TC-19  PASS
+    message / stored threshold: Rejected: FR-11: the threshold must be a whole number of day... / 3  [ok]
+    screenshots: TC-19_1_5000_digits_rejected.png
+TC-20  PASS
+    alerts at 7 days - 1 minute, 7 days + 1 minute: 0, 1  [ok]
+    screenshots: TC-20_1_7_days_minus_1_minute_no_alert.png, TC-20_2_7_days_plus_1_minute_alert.png
+------------------------------------------------------------
+20 PASS, 0 FAIL, 0 BLOCKED
