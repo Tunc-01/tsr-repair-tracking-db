@@ -1,8 +1,53 @@
-# TSR: Technical Service and Repair Tracking Database
+# TSR: Technical Service and Repair Tracking
 
-A MySQL 8 database for a technical service shop: customers bring faulty devices, a coordinator assigns each request to a technician, the technician prepares a quote, and the repair starts only after the customer accepts it.
+A MySQL 8 database and Flask web application for a technical service shop: customers bring faulty devices, a coordinator assigns each request to a technician, the technician prepares a quote, and the repair starts only after the customer accepts it.
 
-The project was built end to end as an individual midterm project for **SE 342 Software Validation and Testing** (Maltepe University, Software Engineering, December 2026). It follows the full process: requirements → Jira plan → UML → ERD → database → testing → static review.
+Built as an individual project for **SE 342 Software Validation and Testing** (Maltepe University, Software Engineering):
+
+- **Midterm (December 2026):** requirements, Jira plan, UML, ERD and the MySQL database with business-rule triggers (described below).
+- **Final (29 December 2026):** a working web application implementing all midterm requirements FR-01 to FR-08, a new **rule-based alerts module** (FR-09 to FR-11), static review, 16 automated test cases and defect tracking in Jira. See [Final: web application](#final-web-application).
+
+## Final: web application
+
+### Run it
+
+Requires MySQL 8.0.16+ (tested on 8.4.0 and 8.0.46) running locally with a `root` user, and Python 3.8+.
+
+```bash
+bash run_app.sh
+```
+
+The script starts MySQL if needed, installs `flask` and `pymysql` if missing, creates a fresh demo database `tsr_app` from `sql/schema.sql` and `sql/seed.sql`, and serves the app at http://127.0.0.1:5000. Connection settings can be changed with the environment variables `TSR_DB`, `TSR_DB_USER`, `TSR_DB_PASSWORD`, `TSR_DB_SOCKET`, `TSR_DB_HOST`, `TSR_DB_PORT`.
+
+### Pages
+
+| Page | Requirement |
+|---|---|
+| Dashboard: requests by status, active alert banner | FR-08, FR-09, FR-10 |
+| Requests list and request detail with the next allowed step | FR-01 to FR-07 |
+| New request (existing or new device) | FR-01 |
+| Technician report (open requests of a technician) | FR-08(a) |
+| Pending quotes | FR-08(b) |
+| Alerts (active alerts, empty state with count 0) | FR-09, FR-10 |
+| Alert settings (thresholds 1 to 365 days) | FR-11 |
+
+### New module: rule-based alerts (Option 3)
+
+| Rule | Condition | Default |
+|---|---|---|
+| `QUOTE_PENDING` (FR-09) | a quote has been PENDING for at least N days | 3 days |
+| `REPAIR_OVERDUE` (FR-10) | a repair has been IN_REPAIR for at least N days without completion | 7 days |
+
+Thresholds are stored in the table `alert_rule` (CHECK 1–365); the view `v_active_alert` evaluates both rules on the current quote and repair data, so an alert appears or disappears as soon as the data or a threshold changes (FR-11).
+
+### Tests
+
+```bash
+python3 -m pytest              # 16 test cases, TC-01 to TC-16
+bash scripts/run_tests.sh NAME # same, with a log in evidence/test_run_NAME.txt
+```
+
+Each test rebuilds the database `tsr_test` from `sql/schema.sql` and `sql/seed.sql` first, so every run starts from the same data. Logs of every run are in `evidence/`; the static review is in `docs/static_review_final.md`.
 
 ## Highlights
 
@@ -58,8 +103,14 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `docs/jira_plan.md` | Scrum plan: 23 work items (4 epics, 6 stories, 13 tasks) in 3 sprints, linked to requirements |
 | `docs/static_review.md` | Static review methods and the inspection record (3 findings with fixes) |
 | `docs/presentation.pdf` | The 5-slide midterm presentation (PDF) |
+| `app/` | Flask web application (`app.py`, `db.py`, templates, styles) |
+| `tests/` | Automated test cases TC-01 to TC-16 (pytest) |
+| `evidence/` | Test execution logs (baseline, before fixes, final) and screenshots |
+| `docs/static_review_final.md` | Static review of the final code (checklist, findings SR-01 to SR-03) |
+| `docs/final_report.pdf` | Final examination report |
+| `run_app.sh`, `scripts/run_tests.sh` | Start the app; run the tests with a log |
 
-## How to run
+## How to run the midterm SQL scripts
 
 Requires MySQL 8.0.16 or later (CHECK constraints and triggers). Developed and tested on MySQL 8.4.0.
 
@@ -75,7 +126,7 @@ mysql -u root -t < perf_test.sql                 # 5. performance test, rolled b
 
 To run Query 1 for another technician, change `SET @technician_id = 1;` in `queries.sql`.
 
-## Results (MySQL 8.4.0)
+## Midterm database results (MySQL 8.4.0)
 
 - `schema.sql` and `seed.sql`: **0 errors** (NFR-03).
 - Query 1 (technician 1): **3 open requests** (#8 IN_REPAIR, #5 QUOTED, #3 ASSIGNED); closed requests are excluded.
