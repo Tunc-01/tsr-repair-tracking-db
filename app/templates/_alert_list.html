@@ -1,0 +1,13 @@
+<ul id="alert-list">
+{% for a in alerts %}
+  <li class="alert-item" data-rule="{{ a.rule_code }}">
+  {% if a.rule_code == 'QUOTE_PENDING' %}
+    Quote #{{ a.quote_id }} for <a href="{{ url_for('request_detail', request_id=a.request_id) }}">request #{{ a.request_id }}</a>
+    ({{ a.customer }}, {{ a.device }}) has been awaiting a decision since {{ a.since }} (limit {{ a.threshold_days }} days).
+  {% else %}
+    Repair of <a href="{{ url_for('request_detail', request_id=a.request_id) }}">request #{{ a.request_id }}</a>
+    ({{ a.customer }}, {{ a.device }}) has been in progress since {{ a.since }} (limit {{ a.threshold_days }} days).
+  {% endif %}
+  </li>
+{% endfor %}
+</ul>

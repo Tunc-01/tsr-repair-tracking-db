@@ -2,7 +2,12 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h1>Dashboard</h1>
-{% block alerts %}{% endblock %}
+{% if alerts %}
+<div class="alert-box" id="alert-banner" role="alert">
+  <h2>⚠ Active alerts: <span id="alert-count">{{ alerts|length }}</span></h2>
+  {% include "_alert_list.html" %}
+</div>
+{% endif %}
 <h2>Service requests by status</h2>
 <div class="grid">
   {% for status, n in counts.items() %}

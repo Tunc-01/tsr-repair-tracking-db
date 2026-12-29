@@ -305,3 +305,45 @@ BEGIN
 END//
 
 DELIMITER ;
+
+-- =====================================================================
+-- Final exam: rule-based alerts module (FR-09, FR-10, FR-11)
+-- Thresholds are stored in alert_rule; v_active_alert evaluates the rules
+-- on the existing quote and repair data every time it is read, so alerts
+-- appear and disappear as soon as the data changes.
+-- =====================================================================
+CREATE TABLE alert_rule (
+    rule_code      VARCHAR(30)  PRIMARY KEY,
+    description    VARCHAR(200) NOT NULL,
+    threshold_days INT          NOT NULL,
+    updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT ck_alert_threshold CHECK (threshold_days BETWEEN 1 AND 365)
+);
+
+INSERT INTO alert_rule (rule_code, description, threshold_days) VALUES
+('QUOTE_PENDING',  'Quote awaiting a customer decision for at least N days (FR-09)', 3),
+('REPAIR_OVERDUE', 'Repair in progress for at least N days without completion (FR-10)', 7);
+
+CREATE VIEW v_active_alert AS
+SELECT  ar.rule_code, sr.request_id, q.quote_id,
+        q.created_at AS since, ar.threshold_days,
+        c.full_name AS customer, CONCAT(d.brand, ' ', d.model) AS device
+FROM    quote q
+JOIN    service_request sr ON sr.request_id = q.request_id
+JOIN    device d           ON d.device_id   = sr.device_id
+JOIN    customer c         ON c.customer_id = d.customer_id
+JOIN    alert_rule ar      ON ar.rule_code  = 'QUOTE_PENDING'
+WHERE   q.decision = 'PENDING'
+  AND   q.created_at <= NOW() - INTERVAL ar.threshold_days DAY
+UNION ALL
+SELECT  ar.rule_code, sr.request_id, NULL AS quote_id,
+        r.started_at AS since, ar.threshold_days,
+        c.full_name AS customer, CONCAT(d.brand, ' ', d.model) AS device
+FROM    repair r
+JOIN    service_request sr ON sr.request_id = r.request_id
+JOIN    device d           ON d.device_id   = sr.device_id
+JOIN    customer c         ON c.customer_id = d.customer_id
+JOIN    alert_rule ar      ON ar.rule_code  = 'REPAIR_OVERDUE'
+WHERE   sr.status = 'IN_REPAIR'
+  AND   r.completed_at IS NULL
+  AND   r.started_at <= NOW() - INTERVAL ar.threshold_days DAY;

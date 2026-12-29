@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Alert settings{% endblock %}
+{% block content %}
+<h1>Alert thresholds (FR-11)</h1>
+{% for r in rules %}
+<form method="post" class="card" id="form-{{ r.rule_code }}">
+  <b>{{ r.rule_code }}</b> · {{ r.description }}
+  <input type="hidden" name="rule_code" value="{{ r.rule_code }}">
+  <label for="threshold-{{ r.rule_code }}">Threshold in days (1 to 365)</label>
+  <input name="threshold_days" id="threshold-{{ r.rule_code }}" value="{{ r.threshold_days }}">
+  <div><button type="submit">Save</button> <span class="muted">current value: <span id="current-{{ r.rule_code }}">{{ r.threshold_days }}</span> days</span></div>
+</form>
+{% endfor %}
+{% endblock %}

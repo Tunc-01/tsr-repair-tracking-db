@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h1>Alerts (FR-09, FR-10)</h1>
+<p>Active alerts: <span class="count" id="alert-count">{{ alerts|length }}</span></p>
+{% if alerts %}
+<div class="alert-box" role="alert">{% include "_alert_list.html" %}</div>
+{% else %}
+<p class="empty" id="no-alerts">No active alerts.</p>
+{% endif %}
+<h2>Rules</h2>
+<table>
+<tr><th>Rule</th><th>Condition</th><th>Threshold</th></tr>
+{% for r in rules %}<tr><td>{{ r.rule_code }}</td><td>{{ r.description }}</td><td>{{ r.threshold_days }} days</td></tr>{% endfor %}
+</table>
+<p class="muted">Alerts are evaluated from the current data each time this page or the dashboard is opened.</p>
+{% endblock %}

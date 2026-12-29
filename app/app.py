@@ -21,6 +21,7 @@ ALL_STATUSES = OPEN_STATUSES + ("RETURNED", "CLOSED_DECLINED")
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "tsr-local-demo"  # local demo only, no real users
+    app.config["EXTRA_NAV"] = [("Alerts", "alerts"), ("Alert settings", "alert_settings")]
 
     # ------------------------------------------------------------------ db
     def conn():
@@ -97,7 +98,7 @@ def create_app():
         for row in query("SELECT status, COUNT(*) AS n FROM service_request GROUP BY status"):
             counts[row["status"]] = row["n"]
         return render_template("dashboard.html", counts=counts,
-                               open_statuses=OPEN_STATUSES)
+                               open_statuses=OPEN_STATUSES, alerts=active_alerts())
 
     @app.route("/requests")
     def request_list():
@@ -268,6 +269,44 @@ def create_app():
                WHERE q.decision = 'PENDING'
                ORDER BY q.created_at""")
         return render_template("report_pending.html", rows=rows)
+
+    # ------------------------------------------------ new module: alerts
+    def active_alerts():
+        """FR-09 / FR-10: evaluate the alert rules on the current data."""
+        return query("SELECT * FROM v_active_alert ORDER BY since")
+
+    @app.route("/alerts")
+    def alerts():
+        return render_template("alerts.html", alerts=active_alerts(),
+                               rules=query("SELECT * FROM alert_rule ORDER BY rule_code"))
+
+    # FR-11: change a threshold (whole days, 1-365)
+    @app.route("/settings/alerts", methods=["GET", "POST"])
+    def alert_settings():
+        if request.method == "POST":
+            rule_code = request.form.get("rule_code", "")
+            raw = (request.form.get("threshold_days") or "").strip()
+            if not raw.isdigit() or not 1 <= int(raw) <= 365:
+                flash(f"Rejected: FR-11: the threshold must be a whole number of days from 1 to 365 (got '{raw}').",
+                      "error")
+            else:
+                c = conn()
+                try:
+                    with c.cursor() as cur:
+                        changed = cur.execute(
+                            "UPDATE alert_rule SET threshold_days = %s WHERE rule_code = %s",
+                            (int(raw), rule_code))
+                    c.commit()
+                    if changed or query("SELECT 1 FROM alert_rule WHERE rule_code = %s", (rule_code,)):
+                        flash(f"Threshold of {rule_code} set to {int(raw)} days.", "success")
+                    else:
+                        flash(f"Rejected: unknown alert rule '{rule_code}'.", "error")
+                except pymysql.MySQLError as exc:
+                    c.rollback()
+                    flash("Rejected: " + db.error_message(exc), "error")
+            return redirect(url_for("alert_settings"))
+        return render_template("alert_settings.html",
+                               rules=query("SELECT * FROM alert_rule ORDER BY rule_code"))
 
     return app
 
