@@ -5,6 +5,7 @@ MySQL schema in sql/schema.sql. Business rules are enforced by the database
 (CHECK constraints and triggers); the application shows their messages.
 """
 import os
+import re
 import secrets
 from decimal import Decimal, InvalidOperation
 
@@ -127,7 +128,7 @@ def create_app():
     def request_new():
         customers = query("SELECT customer_id, full_name, phone FROM customer ORDER BY full_name")
         devices = query(
-            """SELECT d.device_id, d.brand, d.model, d.serial_number, c.full_name AS customer
+            """SELECT d.device_id, d.customer_id, d.brand, d.model, d.serial_number, c.full_name AS customer
                FROM device d JOIN customer c ON c.customer_id = d.customer_id
                ORDER BY c.full_name, d.brand""")
         if request.method == "POST":
@@ -145,6 +146,11 @@ def create_app():
                     flash("Rejected: FR-01: a new device needs " + ", ".join(missing) + ".", "error")
                     return render_template("request_new.html", customers=customers,
                                            devices=devices, form=request.form), 400
+            owner = next((str(d["customer_id"]) for d in devices if str(d["device_id"]) == device_id), None)
+            if owner is not None and owner != request.form.get("customer_id"):  # ET-01
+                flash("Rejected: FR-01: the selected device does not belong to the selected customer.", "error")
+                return render_template("request_new.html", customers=customers,
+                                       devices=devices, form=request.form), 400
             c = conn()
             try:
                 with c.cursor() as cur:
@@ -248,7 +254,9 @@ def create_app():
     @app.route("/requests/<int:request_id>/return", methods=["POST"])
     def request_return(request_id):
         run_write([(
-            "UPDATE service_request SET status = 'RETURNED', returned_at = NOW() WHERE request_id = %s",
+            # ET-02: a recorded return date is never overwritten
+            """UPDATE service_request SET status = 'RETURNED', returned_at = NOW()
+               WHERE request_id = %s AND returned_at IS NULL""",
             (request_id,))], f"Device of request #{request_id} returned to the customer.")
         return redirect(url_for("request_detail", request_id=request_id))
 
@@ -303,8 +311,8 @@ def create_app():
         if request.method == "POST":
             rule_code = request.form.get("rule_code", "")
             raw = (request.form.get("threshold_days") or "").strip()
-            if not (raw.isascii() and raw.isdigit()) or not 1 <= int(raw) <= 365:  # SR-03
-                flash(f"Rejected: FR-11: the threshold must be a whole number of days from 1 to 365 (got '{raw}').",
+            if not re.fullmatch(r"[0-9]{1,3}", raw) or not 1 <= int(raw) <= 365:  # SR-03, ET-03
+                flash(f"Rejected: FR-11: the threshold must be a whole number of days from 1 to 365 (got '{raw[:20]}').",
                       "error")
             else:
                 c = conn()
