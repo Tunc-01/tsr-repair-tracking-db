@@ -19,7 +19,9 @@ sys.path.insert(0, str(ROOT))
 from app import db as app_db            # noqa: E402
 from app.app import create_app          # noqa: E402
 
-MYSQL_CMD = shlex.split(os.environ.get("TSR_MYSQL", "mysql -u root"))
+MYSQL_CMD = shlex.split(os.environ.get("TSR_MYSQL", "mysql -u " + os.environ.get("TSR_DB_USER", "root")))
+if os.environ.get("TSR_DB_PASSWORD"):   # let the mysql client use the same password as the app
+    os.environ.setdefault("MYSQL_PWD", os.environ["TSR_DB_PASSWORD"])
 
 
 def load_sql(filename):

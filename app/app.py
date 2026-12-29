@@ -4,6 +4,8 @@ Implements the midterm functional requirements FR-01 to FR-08 on top of the
 MySQL schema in sql/schema.sql. Business rules are enforced by the database
 (CHECK constraints and triggers); the application shows their messages.
 """
+import os
+import secrets
 from decimal import Decimal, InvalidOperation
 
 import pymysql
@@ -20,7 +22,8 @@ ALL_STATUSES = OPEN_STATUSES + ("RETURNED", "CLOSED_DECLINED")
 
 def create_app():
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = "tsr-local-demo"  # local demo only, no real users
+    # signs the message cookie; random per start unless set, so no secret is stored in the code
+    app.config["SECRET_KEY"] = os.environ.get("TSR_SECRET_KEY") or secrets.token_hex(16)
     app.config["EXTRA_NAV"] = [("Alerts", "alerts"), ("Alert settings", "alert_settings")]
 
     # ------------------------------------------------------------------ db
@@ -328,4 +331,4 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":  # pragma: no cover
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="127.0.0.1", port=int(os.environ.get("TSR_PORT", "5050")), debug=False)
