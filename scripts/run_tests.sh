@@ -9,7 +9,8 @@ mkdir -p evidence
 {
   echo "TSR automated test run: ${label}"
   echo "Date: $(date '+%Y-%m-%d %H:%M:%S %Z')"
-  echo "Git commit: $(git rev-parse --short HEAD 2>/dev/null || echo n/a)"
+  echo "Git commit: $(git rev-parse --short HEAD 2>/dev/null || cat VERSION.txt 2>/dev/null || echo n/a)"
+  echo "Host: $(uname -sm)"
   echo "MySQL: $(mysql -u root -N -e 'SELECT VERSION()' 2>/dev/null)"
   echo "Python: $(python3 --version 2>&1)"
   echo "Command: python3 -m pytest -v -rA"
