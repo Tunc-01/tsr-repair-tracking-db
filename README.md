@@ -140,8 +140,9 @@ Any other transition (for example QUOTED → RETURNED) is rejected by the trigge
 | `evidence/` | Test logs of every run, screenshots per Test ID (`ui/`), screenshots of defects before their fix |
 | `docs/static_review_final.md` | Static review of the final code (checklist, findings SR-01 to SR-03) |
 | `docs/final_report.pdf` | Final examination report |
+| `docs/jira_final.md` | Export of the Jira work of the final (TSR-24 to TSR-40) with acceptance criteria and retest comments |
 | `run_app.sh`, `scripts/run_tests.sh`, `scripts/ui_test_run.py` | Start the app; run the tests with a log; run the tests in the browser |
-| `video/` | Demonstration video of the running application and the alerts module (1 min 45 s, captions) |
+| `video/` | Demonstration video: running application, alerts module, TC-08, TC-10, TC-12, TC-13, TC-17 (2 min 34 s, captions) |
 
 ## How to run the midterm SQL scripts
 

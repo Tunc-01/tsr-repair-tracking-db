@@ -2,6 +2,8 @@
 
 SE 342 Midterm Project · Tunç İrkörücü · exported 9 December 2026
 
+The work of the final (TSR-24 to TSR-40) is in `jira_final.md`.
+
 Jira project TSR (private workspace) · Scrum, team-managed · all 23 items assigned to Tunç İrkörücü, status Done.
 
 ## Sprints
