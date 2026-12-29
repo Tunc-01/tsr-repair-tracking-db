@@ -33,6 +33,11 @@ SE 342 Software Testing and Validation · Midterm Project · Tunç İrkörücü 
 | FR-06 | The system shall not allow a repair to start unless the quote decision is ACCEPTED and the start date is not earlier than the decision date. Starting the repair shall set the request status to IN_REPAIR. | integrity test T01, seed.sql (#8–#10) |
 | FR-07 | The system shall allow the technician to mark a repair as completed with a completion date (status REPAIR_COMPLETED) and the coordinator to record the return of the device with a return date (status RETURNED). | seed.sql (#9, #10), integrity test T05 |
 | FR-08 | The system shall list (a) the open requests assigned to a selected technician and (b) all quotes whose decision is PENDING. | queries.sql, Query 1 and Query 2 |
+| FR-09 *(final)* | The system shall show an in-app alert for every quote whose decision is still PENDING when at least the configured number of days (rule QUOTE_PENDING, default 3) has passed since the quote was created. The alert disappears as soon as the decision is recorded. | TC-08, TC-09, TC-10, TC-14 |
+| FR-10 *(final)* | The system shall show an in-app alert for every request in status IN_REPAIR whose repair has been running for at least the configured number of days (rule REPAIR_OVERDUE, default 7) without being completed. The alert disappears when the repair is completed. | TC-11, TC-14 |
+| FR-11 *(final)* | The coordinator shall be able to change the threshold of each alert rule to a whole number of days from 1 to 365. Other values are rejected and the stored value stays unchanged. Alerts are re-evaluated with the new value immediately. | TC-12, TC-13 |
+
+Acceptance criteria of FR-09 to FR-11 are recorded in Jira stories TSR-25, TSR-26 and TSR-27 (epic TSR-24).
 
 ## 4. Non-functional requirements
 
@@ -57,3 +62,8 @@ SE 342 Software Testing and Validation · Midterm Project · Tunç İrkörücü 
 | NFR-01 | TSR-14, TSR-15, TSR-23 | — | — | all PK / FK / UNIQUE / CHECK constraints and triggers | integrity_tests.sql |
 | NFR-02 | TSR-10, TSR-23 | — | — | indexes ix_request_technician_status, ix_quote_decision | perf_test.sql |
 | NFR-03 | TSR-15, TSR-17, TSR-23 | — | — | schema.sql, seed.sql | run log |
+| FR-09 | TSR-25, TSR-29, TSR-30 | UC-10 View Active Alerts | — | alert_rule (QUOTE_PENDING) · view v_active_alert | TC-08, TC-09, TC-10, TC-14 |
+| FR-10 | TSR-26, TSR-29, TSR-30 | UC-10 View Active Alerts | — | alert_rule (REPAIR_OVERDUE) · view v_active_alert | TC-11, TC-14 |
+| FR-11 | TSR-27, TSR-31 | UC-11 Configure Alert Thresholds | — | ck_alert_threshold (1–365) · app/app.py alert_settings | TC-12, TC-13 |
+
+FR-09 to FR-11 were added in the final examination (rule-based alerts module, Option 3). Updated design: diagrams/erd_v2_alerts.png and diagrams/alerts_use_case.png.
